@@ -46,7 +46,7 @@ export const Footer: React.FC<FooterProps> = ({ onSelectTab }) => {
         </div>
 
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-500">
-          <p>상표 출처 : Logitech. 판권 소유. Logitech, Logi 및 Logitech 로고는 Logitech Europe S.A.의 상표 또는 등록 상표입니다.</p>
+          <p>상표 출처 : Logitech. 판권 소유. 해당 웹사이트 내 모든 이미지 파일은 Ai를 사용하지 않았으며, Logitech Europe S.A.의 상표 또는 등록 상표입니다.</p>
           <div className="flex items-center gap-4 text-[11px]">
             <span>개인정보 처리방침</span>
             <span>이용약관</span>
