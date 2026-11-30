@@ -297,20 +297,49 @@ body.dark .drawer-tag {
 }
 
 .drawer-card {
+  display: block;
   background: rgba(255, 255, 255, 0.7);
   padding: 16px;
   border-radius: var(--radius-md);
   border: 1px solid rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+.drawer-card:hover,
+.drawer-card:focus-visible {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(0, 0, 0, 0.22);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-2px);
+  outline: none;
 }
 body.dark .drawer-card {
   background: rgba(0, 0, 0, 0.3);
   border-color: rgba(255, 255, 255, 0.08);
+}
+body.dark .drawer-card:hover,
+body.dark .drawer-card:focus-visible {
+  background: rgba(0, 0, 0, 0.48);
+  border-color: rgba(214, 245, 240, 0.35);
 }
 
 .drawer-card h4 {
   font-size: 14px;
   font-weight: 700;
   margin: 4px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.drawer-link-arrow {
+  font-size: 12px;
+  opacity: 0.5;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.drawer-card:hover .drawer-link-arrow {
+  opacity: 1;
+  transform: translate(2px, -2px);
 }
 .drawer-card p {
   font-size: 12px;

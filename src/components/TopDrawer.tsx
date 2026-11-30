@@ -1,5 +1,5 @@
 import React from 'react';
-import { Sparkles, Download, Layers, ShieldCheck, X } from 'lucide-react';
+import { Globe, Download, FileText, X } from 'lucide-react';
 
 interface TopDrawerProps {
   isOpen: boolean;
@@ -47,38 +47,53 @@ export const TopDrawer: React.FC<TopDrawerProps> = ({ isOpen, onClose }) => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
-          <div className="bg-white/80 dark:bg-black/30 p-4 rounded-xl border border-black/10 flex items-center gap-3">
+          <a
+            href="https://www.logitech.com/ko-kr/software/logi-options-plus"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="bg-white/80 hover:bg-white dark:bg-black/30 p-4 rounded-xl border border-black/10 flex items-center gap-3 transition-all hover:-translate-y-0.5"
+          >
             <div className="p-2.5 rounded-lg bg-black text-white shrink-0">
               <Download className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-xs font-semibold text-black/60">소프트웨어 다운로드</p>
-              <p className="text-sm font-bold text-black">Logi Options+ 1.68</p>
+              <p className="text-xs font-semibold text-black/60">소프트웨어 다운로드 ↗</p>
+              <p className="text-sm font-bold text-black">Logi Options+</p>
               <p className="text-xs text-black/70">Windows &amp; macOS 지원</p>
             </div>
-          </div>
+          </a>
 
-          <div className="bg-white/80 dark:bg-black/30 p-4 rounded-xl border border-black/10 flex items-center gap-3">
+          <a
+            href="https://www.logitech.com/ko-kr"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="bg-white/80 hover:bg-white dark:bg-black/30 p-4 rounded-xl border border-black/10 flex items-center gap-3 transition-all hover:-translate-y-0.5"
+          >
             <div className="p-2.5 rounded-lg bg-black text-white shrink-0">
-              <Layers className="w-5 h-5" />
+              <Globe className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-xs font-semibold text-black/60">스마트 멀티 디바이스</p>
-              <p className="text-sm font-bold text-black">Logitech Flow™ 호환</p>
-              <p className="text-xs text-black/70">커서 이동 및 텍스트/파일 복사</p>
+              <p className="text-xs font-semibold text-black/60">공식 웹사이트 바로가기 ↗</p>
+              <p className="text-sm font-bold text-black">로지텍 공식 사이트</p>
+              <p className="text-xs text-black/70">Logitech Korea 공식 홈페이지</p>
             </div>
-          </div>
+          </a>
 
-          <div className="bg-white/80 dark:bg-black/30 p-4 rounded-xl border border-black/10 flex items-center gap-3">
+          <a
+            href="https://www.logitech.com/assets/65235/3/m585-m590-silent.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="bg-white/80 hover:bg-white dark:bg-black/30 p-4 rounded-xl border border-black/10 flex items-center gap-3 transition-all hover:-translate-y-0.5"
+          >
             <div className="p-2.5 rounded-lg bg-black text-white shrink-0">
-              <ShieldCheck className="w-5 h-5" />
+              <FileText className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-xs font-semibold text-black/60">품질 보증 &amp; 배터리</p>
-              <p className="text-sm font-bold text-black">최대 24개월 배터리 수명</p>
-              <p className="text-xs text-black/70">1년 제한 하드웨어 보증</p>
+              <p className="text-xs font-semibold text-black/60">제품 사용 가이드 (PDF) ↗</p>
+              <p className="text-sm font-bold text-black">M590 공식 설명서</p>
+              <p className="text-xs text-black/70">M585 / M590 Silent 매뉴얼</p>
             </div>
-          </div>
+          </a>
         </div>
       </div>
     </div>
