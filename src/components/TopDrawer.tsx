@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Globe, Download, FileText, X } from 'lucide-react';
 
 interface TopDrawerProps {
@@ -7,11 +7,13 @@ interface TopDrawerProps {
 }
 
 export const TopDrawer: React.FC<TopDrawerProps> = ({ isOpen, onClose }) => {
+  const [showCredits, setShowCredits] = useState(false);
+
   return (
     // TODO: Replace with GitHub repository link/path
     <div
       className={`overflow-hidden transition-drawer bg-[#D6F5F0] text-black border-b border-black/10 dark:border-white/10 ${
-        isOpen ? 'max-h-96 opacity-100 py-6' : 'max-h-0 opacity-0 py-0'
+        isOpen ? 'max-h-[1200px] opacity-100 py-6' : 'max-h-0 opacity-0 py-0'
       }`}
       style={{
         transitionDuration: '1000ms',
@@ -94,6 +96,55 @@ export const TopDrawer: React.FC<TopDrawerProps> = ({ isOpen, onClose }) => {
               <p className="text-xs text-black/70">M585 / M590 Silent 매뉴얼</p>
             </div>
           </a>
+        </div>
+
+        <div className="mt-4 flex justify-end">
+          <button
+            type="button"
+            onClick={() => setShowCredits((prev) => !prev)}
+            aria-expanded={showCredits}
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors ${
+              showCredits
+                ? 'bg-white text-black border border-black/20'
+                : 'bg-black text-white hover:opacity-85'
+            }`}
+          >
+            Credits
+          </button>
+        </div>
+
+        <div
+          aria-hidden={!showCredits}
+          className={`overflow-hidden transition-all rounded-xl bg-white/90 border-black/10 text-xs text-black px-4 ${
+            showCredits
+              ? 'max-h-[520px] opacity-100 mt-3 py-4 border pointer-events-auto'
+              : 'max-h-0 opacity-0 mt-0 py-0 border-0 pointer-events-none'
+          }`}
+          style={{
+            transitionDuration: '1000ms',
+            transitionTimingFunction: 'cubic-bezier(0.1, 0.1, 0.09, 1.01)',
+          }}
+        >
+          <div className="flex items-center justify-between mb-2">
+            <strong>Credits &amp; 사이트 안내</strong>
+            <button
+              type="button"
+              onClick={() => setShowCredits(false)}
+              aria-label="Credits 닫기"
+              tabIndex={showCredits ? 0 : -1}
+              className="px-2 py-0.5 rounded hover:bg-black/5"
+            >
+              ✕
+            </button>
+          </div>
+          <ul className="list-disc pl-5 space-y-1.5 leading-relaxed text-black/85">
+            <li>logo 및 M590 마우스 이미지는 Ai를 활용하지 않은 이미지 입니다.</li>
+            <li>해당 웹사이트의 3D 모델은 Blender를 이용하여 제작되었습니다.</li>
+            <li>해당 웹사이트는 Google Ai Studio를 활용해 제작되었습니다.</li>
+            <li>해당 웹사이트는 학생 연구 및 과제 제출용으로 비공식 페이지입니다.</li>
+            <li>해당 웹사이트는 비상업용 목적으로 제작되었습니다.</li>
+            <li>해당 웹사이트의 모든 문구는 Logitech의 공식 입장과 관계 없음을 알려드립니다.</li>
+          </ul>
         </div>
       </div>
     </div>

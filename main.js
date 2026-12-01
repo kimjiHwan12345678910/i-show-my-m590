@@ -48,6 +48,7 @@ function initApp() {
   initFeaturesInteractions();
   init360Viewer();
   fetchBrandContent();
+  initCredits();
 }
 
 if (document.readyState === 'loading') {
@@ -59,24 +60,42 @@ if (document.readyState === 'loading') {
 /**
  * 테마 초기화 및 라이트/다크 모드 전환 (Button_T)
  */
+let themeTransitionTimer = null;
+
 function initTheme() {
   const themeBtn = document.getElementById('Button_T');
   const savedTheme = localStorage.getItem('logi_theme') || 'light';
-  applyTheme(savedTheme);
+  applyTheme(savedTheme, false);
 
   if (themeBtn) {
     themeBtn.addEventListener('click', () => {
       const nextTheme = state.theme === 'light' ? 'dark' : 'light';
-      applyTheme(nextTheme);
+      applyTheme(nextTheme, true);
     });
   }
 }
 
-function applyTheme(theme) {
+function applyTheme(theme, animate = false) {
   state.theme = theme;
+
+  if (animate) {
+    if (themeTransitionTimer) {
+      clearTimeout(themeTransitionTimer);
+    }
+    document.body.classList.add('theme-transitioning');
+    // Ensure initial computed styles are committed before flipping theme classes
+    void document.body.offsetWidth;
+    themeTransitionTimer = setTimeout(() => {
+      document.body.classList.remove('theme-transitioning');
+      themeTransitionTimer = null;
+    }, 620);
+  }
+
   if (theme === 'dark') {
+    document.documentElement.classList.add('dark');
     document.body.classList.add('dark', 'dark-mode');
   } else {
+    document.documentElement.classList.remove('dark');
     document.body.classList.remove('dark', 'dark-mode');
   }
   localStorage.setItem('logi_theme', theme);
@@ -606,4 +625,33 @@ function fetchBrandContent() {
       console.warn('content.json 로딩 오류 (기본 텍스트 유지):', error);
       // Fallback content already present in HTML
     });
+}
+
+/**
+ * 상단 사양 서랍 하단 Credits 안내 패널 토글 제어
+ */
+function initCredits() {
+  const toggleBtn = document.getElementById('credits-toggle-btn');
+  const closeBtn = document.getElementById('credits-close-btn');
+  const panel = document.getElementById('drawer-credits-panel');
+
+  if (!toggleBtn || !panel) return;
+
+  function setCreditsOpen(isOpen) {
+    panel.classList.toggle('open', isOpen);
+    panel.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+    toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    toggleBtn.classList.toggle('active', isOpen);
+  }
+
+  toggleBtn.addEventListener('click', () => {
+    const isCurrentlyOpen = panel.classList.contains('open');
+    setCreditsOpen(!isCurrentlyOpen);
+  });
+
+  if (closeBtn) {
+    closeBtn.addEventListener('click', () => {
+      setCreditsOpen(false);
+    });
+  }
 }

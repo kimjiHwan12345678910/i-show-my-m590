@@ -23,6 +23,9 @@ export default function App() {
   }, [theme]);
 
   const toggleTheme = () => {
+    document.body.classList.add('theme-transitioning');
+    void document.body.offsetWidth;
+    setTimeout(() => document.body.classList.remove('theme-transitioning'), 620);
     setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
   };
 
@@ -32,7 +35,7 @@ export default function App() {
 
   return (
     // TODO: Replace with GitHub repository link/path
-    <div className="min-h-screen flex flex-col bg-white dark:bg-[#0E1012] text-black dark:text-white transition-colors">
+    <div className="min-h-screen flex flex-col bg-white dark:bg-[#0E1012] text-black dark:text-white transition-colors duration-500">
       {/* Top Header: #D6F5F0 background, Logitech logo, Button_T theme toggle */}
       <TopHeader
         theme={theme}
