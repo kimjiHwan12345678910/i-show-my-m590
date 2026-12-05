@@ -1239,6 +1239,489 @@ body.dark-mode .drawer-credits-close:hover {
   justify-content: center;
 }
 
+/* Custom Smart Actions Builder */
+.sa-header {
+  margin-bottom: 20px;
+}
+
+.sa-step-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.sa-step-kicker {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-text-subtle);
+  letter-spacing: 0.04em;
+}
+
+.sa-step-head-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sa-step-counter {
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+  padding-top: 2px;
+  white-space: nowrap;
+}
+
+.sa-group {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-card-border);
+}
+
+.sa-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.sa-group-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.sa-count-meta {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--color-text-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.sa-text-btn {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--color-text-subtle);
+  padding: 2px 6px;
+  border-radius: 4px;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+.sa-text-btn:hover {
+  color: var(--color-text);
+  background: var(--color-card);
+}
+
+/* Mouse Trigger Buttons Grid */
+.sa-mouse-btn-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.sa-mouse-btn {
+  padding: 9px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-card-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  transition: all 0.18s ease;
+}
+.sa-mouse-btn:hover {
+  border-color: var(--color-text-muted);
+}
+.sa-mouse-btn.active {
+  background: var(--color-mint);
+  color: #000000;
+  border-color: #000000;
+  font-weight: 700;
+}
+.sa-mouse-btn[data-mouse-btn="wheel"] {
+  grid-column: span 2;
+}
+
+/* Keyboard Combo Display & Recorder */
+.sa-key-display {
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px dashed var(--color-card-border);
+  background: var(--color-surface);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.sa-key-display.is-recording {
+  border-style: solid;
+  border-color: #0b7a66;
+  background: rgba(214, 245, 240, 0.35);
+}
+
+.sa-key-placeholder {
+  font-size: 12px;
+  color: var(--color-text-subtle);
+}
+
+.sa-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  padding: 3px 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 1px solid var(--color-card-border);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.sa-key-plus {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-text-subtle);
+}
+
+.sa-inline-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.sa-secondary-btn,
+.sa-key-capture-btn {
+  padding: 9px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-card-border);
+  background: var(--color-card);
+  color: var(--color-text);
+  transition: all 0.18s ease;
+}
+.sa-secondary-btn:hover,
+.sa-key-capture-btn:hover {
+  background: var(--color-mint);
+  color: #000000;
+  border-color: transparent;
+}
+.sa-secondary-btn.is-recording,
+.sa-key-capture-btn.is-recording {
+  background: #0b7a66;
+  color: #FFFFFF;
+  border-color: #0b7a66;
+}
+
+.sa-hint-text {
+  font-size: 11px;
+  color: var(--color-text-subtle);
+  margin-top: 8px;
+  line-height: 1.45;
+}
+
+.sa-summary-footer {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-card-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+
+.sa-summary-label {
+  color: var(--color-text-subtle);
+  font-weight: 600;
+}
+
+.sa-summary-value {
+  color: var(--color-text);
+  font-weight: 700;
+  text-align: right;
+}
+
+/* Action Sequence Slots */
+.sa-sequence-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 60px;
+}
+
+.sa-empty-state {
+  padding: 16px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px dashed var(--color-card-border);
+  background: var(--color-surface);
+  font-size: 12px;
+  color: var(--color-text-subtle);
+  text-align: center;
+}
+
+.sa-seq-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-card-border);
+  background: var(--color-surface);
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+.sa-seq-item.is-running {
+  background: var(--color-mint);
+  border-color: #000000;
+  color: #000000;
+  transform: translateX(2px);
+}
+.sa-seq-item.is-done {
+  border-color: #0b7a66;
+}
+
+.sa-seq-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.sa-seq-index {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--color-btn-dark);
+  color: var(--color-btn-dark-text);
+  font-size: 11px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+.sa-seq-item.is-running .sa-seq-index {
+  background: #000000;
+  color: #D6F5F0;
+}
+
+.sa-seq-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sa-seq-type {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--color-text-subtle);
+  line-height: 1.2;
+}
+.sa-seq-item.is-running .sa-seq-type {
+  color: rgba(0, 0, 0, 0.65);
+}
+
+.sa-seq-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sa-seq-item.is-running .sa-seq-label {
+  color: #000000;
+}
+
+.sa-seq-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.sa-icon-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid var(--color-card-border);
+  background: var(--color-bg);
+  color: var(--color-text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+.sa-icon-btn:hover:not(:disabled) {
+  color: var(--color-text);
+  border-color: var(--color-text-muted);
+}
+.sa-icon-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.sa-icon-btn.danger:hover:not(:disabled) {
+  background: #fee2e2;
+  color: #b91c1c;
+  border-color: #fca5a5;
+}
+
+/* Add Action Rows */
+.sa-add-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.sa-select,
+.sa-key-capture-btn {
+  flex: 1;
+  min-width: 0;
+}
+
+.sa-key-capture-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+}
+
+.sa-add-btn {
+  padding: 0 14px;
+  min-height: 40px;
+  border-radius: var(--radius-sm);
+  background: var(--color-btn-dark);
+  color: var(--color-btn-dark-text);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.sa-add-btn:hover:not(:disabled) {
+  opacity: 0.85;
+}
+.sa-add-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.sa-quick-mapped-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.sa-quick-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-text-subtle);
+}
+
+.sa-mini-btn {
+  padding: 4px 9px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 6px;
+  border: 1px solid var(--color-card-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  transition: all 0.15s ease;
+}
+.sa-mini-btn:hover:not(:disabled) {
+  background: var(--color-mint);
+  color: #000000;
+  border-color: transparent;
+}
+.sa-mini-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Pick Mode Toggle & Upper Library Indicator */
+.sa-pick-toggle-btn {
+  padding: 4px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 6px;
+  border: 1px solid var(--color-card-border);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  transition: all 0.18s ease;
+}
+.sa-pick-toggle-btn:hover {
+  border-color: var(--color-text);
+  color: var(--color-text);
+}
+.sa-pick-toggle-btn.active {
+  background: var(--color-mint);
+  color: #000000;
+  border-color: #000000;
+}
+
+.sa-library-box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.sa-pick-banner {
+  font-size: 11px;
+  font-weight: 700;
+  color: #0b7a66;
+}
+
+.mapping-library-grid.is-sa-picking .mapping-item-chip {
+  border-style: dashed;
+  border-color: #0b7a66;
+}
+
+/* Run Area & Feedback */
+.sa-run-area {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-card-border);
+}
+
+.sa-feedback {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: #e6f9f4;
+  color: #0b7a66;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+  font-weight: 700;
+}
+.sa-feedback.is-error {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+.sa-feedback[hidden] {
+  display: none;
+}
+
 /* ==========================================================================
    Brand Info Page Styling (2-Column Split Layout)
    ========================================================================== */
@@ -1721,6 +2204,88 @@ body.dark-mode .step-option-btn.active {
   color: #000000;
 }
 
+body.dark .sa-mouse-btn,
+body.dark-mode .sa-mouse-btn,
+body.dark .sa-key-display,
+body.dark-mode .sa-key-display,
+body.dark .sa-empty-state,
+body.dark-mode .sa-empty-state,
+body.dark .sa-seq-item,
+body.dark-mode .sa-seq-item,
+body.dark .sa-mini-btn,
+body.dark-mode .sa-mini-btn,
+body.dark .sa-pick-toggle-btn,
+body.dark-mode .sa-pick-toggle-btn {
+  background-color: #181B20;
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #EAEBED;
+}
+
+body.dark .sa-mouse-btn.active,
+body.dark-mode .sa-mouse-btn.active,
+body.dark .sa-pick-toggle-btn.active,
+body.dark-mode .sa-pick-toggle-btn.active,
+body.dark .sa-seq-item.is-running,
+body.dark-mode .sa-seq-item.is-running {
+  background-color: var(--color-mint);
+  color: #000000;
+  border-color: var(--color-mint);
+}
+
+body.dark .sa-secondary-btn,
+body.dark-mode .sa-secondary-btn,
+body.dark .sa-key-capture-btn,
+body.dark-mode .sa-key-capture-btn,
+body.dark .sa-kbd,
+body.dark-mode .sa-kbd,
+body.dark .sa-icon-btn,
+body.dark-mode .sa-icon-btn {
+  background-color: #1F242C;
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+}
+
+body.dark .sa-secondary-btn:hover,
+body.dark-mode .sa-secondary-btn:hover,
+body.dark .sa-key-capture-btn:hover,
+body.dark-mode .sa-key-capture-btn:hover,
+body.dark .sa-mini-btn:hover:not(:disabled),
+body.dark-mode .sa-mini-btn:hover:not(:disabled) {
+  background-color: var(--color-mint);
+  color: #000000;
+}
+
+body.dark .sa-secondary-btn.is-recording,
+body.dark-mode .sa-secondary-btn.is-recording,
+body.dark .sa-key-capture-btn.is-recording,
+body.dark-mode .sa-key-capture-btn.is-recording {
+  background-color: #10B981;
+  border-color: #10B981;
+  color: #000000;
+}
+
+body.dark .sa-key-display.is-recording,
+body.dark-mode .sa-key-display.is-recording {
+  background-color: rgba(214, 245, 240, 0.1);
+  border-color: var(--color-mint);
+}
+
+body.dark .sa-pick-banner,
+body.dark-mode .sa-pick-banner {
+  color: var(--color-mint);
+}
+
+body.dark .sa-feedback,
+body.dark-mode .sa-feedback {
+  background-color: rgba(16, 185, 129, 0.16);
+  color: #D6F5F0;
+}
+body.dark .sa-feedback.is-error,
+body.dark-mode .sa-feedback.is-error {
+  background-color: rgba(239, 68, 68, 0.18);
+  color: #FCA5A5;
+}
+
 /* ==========================================================================
    Mobile Responsive Layout Optimization (max-width: 768px)
    ========================================================================== */
@@ -2167,6 +2732,38 @@ body.dark-mode .step-option-btn.active {
     justify-content: center;
     font-size: 13px;
     padding: 12px 14px;
+  }
+  .sa-inline-actions {
+    justify-content: center;
+  }
+  .sa-secondary-btn {
+    width: 80%;
+    max-width: 80%;
+  }
+  .sa-mouse-btn-grid {
+    width: 92%;
+    margin-inline: auto;
+    gap: 6px;
+  }
+  .sa-mouse-btn {
+    font-size: 12.5px;
+    padding: 10px 6px;
+  }
+  .sa-add-row {
+    flex-direction: column;
+    align-items: center;
+  }
+  .sa-select,
+  .sa-key-capture-btn,
+  .sa-add-btn {
+    width: 80%;
+    max-width: 80%;
+  }
+  .sa-quick-mapped-row {
+    justify-content: center;
+  }
+  .sa-summary-footer {
+    font-size: 12.5px;
   }
   .step-card > div:last-child {
     font-size: 12.5px !important;

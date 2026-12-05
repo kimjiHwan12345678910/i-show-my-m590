@@ -15,8 +15,13 @@ const state = {
   targetButton: 'b4',
   b4Mapping: 'forward',
   b5Mapping: 'back',
-  smartTrigger: 'side_forward',
-  smartAction: 'meeting_prep',
+  smartTriggerButton: 'side_b4',
+  smartTriggerKeys: [],
+  smartActionsSequence: [
+    { type: 'mapping', id: 'copy_paste', label: '복사 / 붙여넣기' },
+    { type: 'key', key: 'Enter', label: 'Enter' },
+  ],
+  smartPickMode: false,
 };
 
 // Available Button Mapping Options (14종)
@@ -518,8 +523,12 @@ function initFeaturesInteractions() {
 
       chip.append(nameEl, descEl);
 
-      // Click event listener dynamically populates selected action into preview/input box
+      // Click event listener: either add to Smart Actions when pick mode is ON, or assign to target mouse button
       chip.addEventListener('click', () => {
+        if (state.smartPickMode && typeof window.__addSmartActionMapping === 'function') {
+          window.__addSmartActionMapping(item);
+          return;
+        }
         applyMappingOption(item);
       });
       libraryContainer.appendChild(chip);
@@ -542,6 +551,7 @@ function initFeaturesInteractions() {
   if (b4Select) {
     b4Select.addEventListener('change', () => {
       const item = mappingLibrary.find((m) => m.id === b4Select.value);
+      state.b4Mapping = b4Select.value;
       if (item && state.targetButton === 'b4') {
         if (customMappingInput) customMappingInput.value = item.name;
         if (previewArea) previewArea.textContent = item.desc || item.name;
@@ -554,6 +564,7 @@ function initFeaturesInteractions() {
   if (b5Select) {
     b5Select.addEventListener('change', () => {
       const item = mappingLibrary.find((m) => m.id === b5Select.value);
+      state.b5Mapping = b5Select.value;
       if (item && state.targetButton === 'b5') {
         if (customMappingInput) customMappingInput.value = item.name;
         if (previewArea) previewArea.textContent = item.desc || item.name;
@@ -568,32 +579,653 @@ function initFeaturesInteractions() {
     const b5Val = b5Select ? b5Select.value : 'back';
     const b4Badge = document.getElementById('b4-badge');
     const b5Badge = document.getElementById('b5-badge');
+    const addB4Btn = document.getElementById('sa-add-b4-btn');
+    const addB5Btn = document.getElementById('sa-add-b5-btn');
 
     const b4Item = mappingLibrary.find((m) => m.id === b4Val);
     const b5Item = mappingLibrary.find((m) => m.id === b5Val);
 
     if (b4Badge && b4Item) b4Badge.textContent = b4Item.name.split(' ')[0];
     if (b5Badge && b5Item) b5Badge.textContent = b5Item.name.split(' ')[0];
+    if (addB4Btn && b4Item) addB4Btn.textContent = `B4: ${b4Item.name.replace(' (기본값)', '')}`;
+    if (addB5Btn && b5Item) addB5Btn.textContent = `B5: ${b5Item.name.replace(' (기본값)', '')}`;
   }
 
-  // Initial highlight for default selection
+  // Initial highlight & Smart Actions Builder setup
   highlightActiveChip('forward');
+  initSmartActionsBuilder(libraryContainer);
+  updateMappingDisplay();
+}
 
-  // Smart Actions Execution Simulator
+/**
+ * 키보드 입력을 읽기 쉬운 키캡 라벨로 정규화
+ */
+function normalizeKeyLabel(event) {
+  const key = event.key;
+  if (!key || key === 'Unidentified' || key === 'Process' || key === 'Dead') {
+    return null;
+  }
+
+  const specialMap = {
+    Control: 'Ctrl',
+    Shift: 'Shift',
+    Alt: 'Alt',
+    Meta: 'Win/Cmd',
+    ' ': 'Space',
+    Spacebar: 'Space',
+    Enter: 'Enter',
+    Tab: 'Tab',
+    Backspace: 'Backspace',
+    Delete: 'Del',
+    Insert: 'Ins',
+    Home: 'Home',
+    End: 'End',
+    PageUp: 'PgUp',
+    PageDown: 'PgDn',
+    ArrowUp: '↑',
+    ArrowDown: '↓',
+    ArrowLeft: '←',
+    ArrowRight: '→',
+    CapsLock: 'CapsLock',
+    ContextMenu: 'Menu',
+  };
+
+  if (specialMap[key]) return specialMap[key];
+  if (/^F\d{1,2}$/i.test(key)) return key.toUpperCase();
+  if (key.length === 1) return key.toUpperCase();
+  return key.slice(0, 12);
+}
+
+/**
+ * Smart Actions 커스텀 트리거 & 4단계 순차 동작 빌더
+ */
+function initSmartActionsBuilder(libraryContainer) {
+  const MAX_TRIGGER_KEYS = 3;
+  const MAX_ACTIONS = 4;
+
+  const mouseButtonLabels = {
+    left: '마우스 좌클릭',
+    right: '마우스 우클릭',
+    wheel: '휠 클릭',
+    tilt_left: '휠 좌측 틸트',
+    tilt_right: '휠 우측 틸트',
+    side_b4: '좌측 상단 (B4)',
+    side_b5: '좌측 하단 (B5)',
+  };
+
+  const mouseBtns = document.querySelectorAll('.sa-mouse-btn');
+  const mouseClearBtn = document.getElementById('sa-mouse-clear-btn');
+  const triggerKeyDisplay = document.getElementById('sa-trigger-key-display');
+  const triggerKeyCount = document.getElementById('sa-trigger-key-count');
+  const triggerKeyRecordBtn = document.getElementById('sa-trigger-key-record-btn');
+  const triggerKeyClearBtn = document.getElementById('sa-trigger-key-clear-btn');
+  const triggerKeyHint = document.getElementById('sa-trigger-key-hint');
+  const triggerSummary = document.getElementById('sa-trigger-summary');
+
+  const actionCountEl = document.getElementById('sa-action-count');
+  const sequenceList = document.getElementById('sa-sequence-list');
+  const sequenceClearBtn = document.getElementById('sa-sequence-clear-btn');
+  const mappingSelect = document.getElementById('sa-mapping-select');
+  const addMappingBtn = document.getElementById('sa-add-mapping-btn');
+  const addB4Btn = document.getElementById('sa-add-b4-btn');
+  const addB5Btn = document.getElementById('sa-add-b5-btn');
+  const pickToggleBtn = document.getElementById('sa-library-pick-toggle');
+  const pickBanner = document.getElementById('sa-library-pick-banner');
+
+  const singleKeyRecordBtn = document.getElementById('sa-single-key-record-btn');
+  const addKeyBtn = document.getElementById('sa-add-key-btn');
+
   const runSmartBtn = document.getElementById('run-smart-action-btn');
   const smartFeedback = document.getElementById('smart-action-feedback');
 
-  if (runSmartBtn) {
-    runSmartBtn.addEventListener('click', () => {
-      if (smartFeedback) {
-        smartFeedback.style.display = 'block';
-        smartFeedback.textContent = '스마트 액션 파이프라인 실행 중... (앱 실행 및 단축키 입력 완료 ✓)';
-        setTimeout(() => {
-          smartFeedback.style.display = 'none';
-        }, 3000);
+  if (!sequenceList || !triggerSummary) return;
+
+  let recordingMode = null; // 'trigger' | 'single' | null
+  let pendingTriggerKeys = [];
+  let pendingSingleKey = null;
+  let simulationTimers = [];
+  let isSimulating = false;
+  let feedbackTimer = null;
+
+  // Populate 14 official mapping functions into STEP 2 dropdown
+  if (mappingSelect) {
+    mappingSelect.replaceChildren();
+    mappingLibrary.forEach((item) => {
+      const opt = document.createElement('option');
+      opt.value = item.id;
+      opt.textContent = item.name;
+      mappingSelect.appendChild(opt);
+    });
+  }
+
+  function showFeedback(message, isError = false, duration = 3200) {
+    if (!smartFeedback) return;
+    if (feedbackTimer) {
+      clearTimeout(feedbackTimer);
+      feedbackTimer = null;
+    }
+    smartFeedback.hidden = false;
+    smartFeedback.classList.toggle('is-error', isError);
+    smartFeedback.textContent = message;
+    if (duration > 0) {
+      feedbackTimer = setTimeout(() => {
+        smartFeedback.hidden = true;
+      }, duration);
+    }
+  }
+
+  function stopSimulation() {
+    simulationTimers.forEach((id) => clearTimeout(id));
+    simulationTimers = [];
+    isSimulating = false;
+    if (runSmartBtn) {
+      runSmartBtn.disabled = false;
+      runSmartBtn.textContent = '스마트 액션 시뮬레이션 테스트 실행 ⚡';
+    }
+    sequenceList.querySelectorAll('.sa-seq-item').forEach((el) => {
+      el.classList.remove('is-running', 'is-done');
+    });
+  }
+
+  function setRecordingMode(mode) {
+    recordingMode = mode;
+
+    // Trigger key recorder UI
+    const isTriggerRec = mode === 'trigger';
+    if (triggerKeyRecordBtn) {
+      triggerKeyRecordBtn.classList.toggle('is-recording', isTriggerRec);
+      triggerKeyRecordBtn.textContent = isTriggerRec ? '입력 완료 (클릭하여 저장)' : '트리거 키 설정';
+    }
+    if (triggerKeyDisplay) {
+      triggerKeyDisplay.classList.toggle('is-recording', isTriggerRec);
+    }
+    if (triggerKeyHint) {
+      triggerKeyHint.textContent = isTriggerRec
+        ? `키를 눌러 조합하세요 (${pendingTriggerKeys.length} / ${MAX_TRIGGER_KEYS}). 3개 입력 시 자동 저장 · ESC 취소`
+        : '버튼을 누른 뒤 키보드에서 최대 3개의 키를 순서대로 입력하세요. (ESC 취소)';
+    }
+
+    // Single key recorder UI
+    const isSingleRec = mode === 'single';
+    if (singleKeyRecordBtn) {
+      singleKeyRecordBtn.classList.toggle('is-recording', isSingleRec);
+      renderSingleKeyButton();
+    }
+  }
+
+  function renderSingleKeyButton() {
+    if (!singleKeyRecordBtn) return;
+    singleKeyRecordBtn.replaceChildren();
+
+    if (recordingMode === 'single') {
+      singleKeyRecordBtn.textContent = '키 1개를 누르세요... (ESC 취소)';
+      return;
+    }
+
+    if (pendingSingleKey) {
+      const prefix = document.createElement('span');
+      prefix.textContent = '입력됨:';
+      const kbd = document.createElement('kbd');
+      kbd.className = 'sa-kbd';
+      kbd.textContent = pendingSingleKey;
+      singleKeyRecordBtn.append(prefix, kbd);
+    } else {
+      singleKeyRecordBtn.textContent = '키 1개 입력하기';
+    }
+  }
+
+  function renderTriggerKeys(keys = state.smartTriggerKeys) {
+    if (!triggerKeyDisplay) return;
+    triggerKeyDisplay.replaceChildren();
+
+    if (triggerKeyCount) {
+      triggerKeyCount.textContent = `(${keys.length} / ${MAX_TRIGGER_KEYS})`;
+    }
+
+    if (keys.length === 0) {
+      const placeholder = document.createElement('span');
+      placeholder.className = 'sa-key-placeholder';
+      placeholder.textContent =
+        recordingMode === 'trigger'
+          ? '키보드 입력 대기 중... (최대 3개)'
+          : '지정된 트리거 키 없음';
+      triggerKeyDisplay.appendChild(placeholder);
+      return;
+    }
+
+    keys.forEach((k, idx) => {
+      if (idx > 0) {
+        const plus = document.createElement('span');
+        plus.className = 'sa-key-plus';
+        plus.textContent = '+';
+        triggerKeyDisplay.appendChild(plus);
+      }
+      const kbd = document.createElement('kbd');
+      kbd.className = 'sa-kbd';
+      kbd.textContent = k;
+      triggerKeyDisplay.appendChild(kbd);
+    });
+  }
+
+  function getTriggerSummaryText() {
+    const parts = [];
+    if (state.smartTriggerKeys.length > 0) {
+      parts.push(state.smartTriggerKeys.join(' + '));
+    }
+    if (state.smartTriggerButton && mouseButtonLabels[state.smartTriggerButton]) {
+      parts.push(mouseButtonLabels[state.smartTriggerButton]);
+    }
+    return parts.join(' + ');
+  }
+
+  function renderMouseButtons() {
+    mouseBtns.forEach((btn) => {
+      const id = btn.getAttribute('data-mouse-btn');
+      const isActive = id === state.smartTriggerButton;
+      btn.classList.toggle('active', isActive);
+      btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+    });
+  }
+
+  function renderTriggerSummary() {
+    const text = getTriggerSummaryText();
+    triggerSummary.textContent = text || '트리거를 1개 이상 지정하세요';
+  }
+
+  function updatePickModeUI() {
+    const isFull = state.smartActionsSequence.length >= MAX_ACTIONS;
+    if (isFull && state.smartPickMode) {
+      state.smartPickMode = false;
+    }
+    if (pickToggleBtn) {
+      pickToggleBtn.classList.toggle('active', state.smartPickMode);
+      pickToggleBtn.setAttribute('aria-pressed', state.smartPickMode ? 'true' : 'false');
+      pickToggleBtn.textContent = state.smartPickMode
+        ? '담기 모드 종료 ✓'
+        : '위 라이브러리 클릭으로 담기';
+    }
+    if (pickBanner) {
+      pickBanner.hidden = !state.smartPickMode;
+      if (state.smartPickMode) {
+        pickBanner.textContent = `Smart Actions 담기 모드 ON (${state.smartActionsSequence.length}/${MAX_ACTIONS})`;
+      }
+    }
+    if (libraryContainer) {
+      libraryContainer.classList.toggle('is-sa-picking', state.smartPickMode);
+    }
+  }
+
+  function renderSequence() {
+    const list = state.smartActionsSequence;
+    const isFull = list.length >= MAX_ACTIONS;
+
+    if (actionCountEl) {
+      actionCountEl.textContent = `${list.length} / ${MAX_ACTIONS}`;
+    }
+
+    sequenceList.replaceChildren();
+
+    if (list.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'sa-empty-state';
+      empty.textContent = '추가된 동작이 없습니다. 아래에서 최대 4개의 동작을 추가하세요.';
+      sequenceList.appendChild(empty);
+    } else {
+      list.forEach((action, index) => {
+        const row = document.createElement('div');
+        row.className = 'sa-seq-item';
+        row.setAttribute('data-seq-index', String(index));
+
+        const main = document.createElement('div');
+        main.className = 'sa-seq-main';
+
+        const badge = document.createElement('span');
+        badge.className = 'sa-seq-index';
+        badge.textContent = String(index + 1);
+
+        const info = document.createElement('div');
+        info.className = 'sa-seq-info';
+
+        const typeEl = document.createElement('span');
+        typeEl.className = 'sa-seq-type';
+        typeEl.textContent = action.type === 'key' ? '단일 키 입력' : '공식 커스텀 맵핑';
+
+        const labelEl = document.createElement('span');
+        labelEl.className = 'sa-seq-label';
+        if (action.type === 'key') {
+          const kbd = document.createElement('kbd');
+          kbd.className = 'sa-kbd';
+          kbd.textContent = action.key;
+          labelEl.append(kbd, document.createTextNode(' 키 누르기'));
+        } else {
+          labelEl.textContent = action.label;
+        }
+
+        info.append(typeEl, labelEl);
+        main.append(badge, info);
+
+        const controls = document.createElement('div');
+        controls.className = 'sa-seq-controls';
+
+        const upBtn = document.createElement('button');
+        upBtn.type = 'button';
+        upBtn.className = 'sa-icon-btn';
+        upBtn.textContent = '↑';
+        upBtn.title = '위로 이동';
+        upBtn.setAttribute('aria-label', `${index + 1}번 동작 위로 이동`);
+        upBtn.disabled = index === 0;
+        upBtn.addEventListener('click', () => {
+          stopSimulation();
+          const tmp = state.smartActionsSequence[index - 1];
+          state.smartActionsSequence[index - 1] = state.smartActionsSequence[index];
+          state.smartActionsSequence[index] = tmp;
+          renderSequence();
+        });
+
+        const downBtn = document.createElement('button');
+        downBtn.type = 'button';
+        downBtn.className = 'sa-icon-btn';
+        downBtn.textContent = '↓';
+        downBtn.title = '아래로 이동';
+        downBtn.setAttribute('aria-label', `${index + 1}번 동작 아래로 이동`);
+        downBtn.disabled = index === list.length - 1;
+        downBtn.addEventListener('click', () => {
+          stopSimulation();
+          const tmp = state.smartActionsSequence[index + 1];
+          state.smartActionsSequence[index + 1] = state.smartActionsSequence[index];
+          state.smartActionsSequence[index] = tmp;
+          renderSequence();
+        });
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'sa-icon-btn danger';
+        delBtn.textContent = '✕';
+        delBtn.title = '삭제';
+        delBtn.setAttribute('aria-label', `${index + 1}번 동작 삭제`);
+        delBtn.addEventListener('click', () => {
+          stopSimulation();
+          state.smartActionsSequence.splice(index, 1);
+          renderSequence();
+        });
+
+        controls.append(upBtn, downBtn, delBtn);
+        row.append(main, controls);
+        sequenceList.appendChild(row);
+      });
+    }
+
+    if (addMappingBtn) addMappingBtn.disabled = isFull;
+    if (addB4Btn) addB4Btn.disabled = isFull;
+    if (addB5Btn) addB5Btn.disabled = isFull;
+    if (addKeyBtn) addKeyBtn.disabled = isFull || !pendingSingleKey;
+    if (singleKeyRecordBtn) singleKeyRecordBtn.disabled = isFull && recordingMode !== 'single';
+    if (pickToggleBtn) pickToggleBtn.disabled = isFull && !state.smartPickMode;
+
+    updatePickModeUI();
+  }
+
+  function addMappingAction(item) {
+    if (!item) return;
+    if (state.smartActionsSequence.length >= MAX_ACTIONS) {
+      showFeedback('최대 4개의 동작까지만 추가할 수 있습니다.', true, 2400);
+      return;
+    }
+    stopSimulation();
+    const cleanLabel = item.name.replace(' (기본값)', '');
+    state.smartActionsSequence.push({
+      type: 'mapping',
+      id: item.id,
+      label: cleanLabel,
+    });
+    renderSequence();
+    showFeedback(
+      `"${cleanLabel}" 동작이 추가되었습니다. (${state.smartActionsSequence.length}/${MAX_ACTIONS})`,
+      false,
+      2000
+    );
+  }
+
+  // Expose helper for upper Custom Mapping library click-to-add mode
+  window.__addSmartActionMapping = addMappingAction;
+
+  // Mouse button trigger click handlers
+  mouseBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-mouse-btn');
+      state.smartTriggerButton = state.smartTriggerButton === id ? null : id;
+      renderMouseButtons();
+      renderTriggerSummary();
+    });
+  });
+
+  if (mouseClearBtn) {
+    mouseClearBtn.addEventListener('click', () => {
+      state.smartTriggerButton = null;
+      renderMouseButtons();
+      renderTriggerSummary();
+    });
+  }
+
+  // Trigger keyboard combo recording (up to 3 keys)
+  if (triggerKeyRecordBtn) {
+    triggerKeyRecordBtn.addEventListener('click', () => {
+      if (recordingMode === 'trigger') {
+        if (pendingTriggerKeys.length > 0) {
+          state.smartTriggerKeys = [...pendingTriggerKeys];
+        }
+        setRecordingMode(null);
+        renderTriggerKeys();
+        renderTriggerSummary();
+        return;
+      }
+      pendingTriggerKeys = [];
+      setRecordingMode('trigger');
+      renderTriggerKeys([]);
+    });
+  }
+
+  if (triggerKeyClearBtn) {
+    triggerKeyClearBtn.addEventListener('click', () => {
+      pendingTriggerKeys = [];
+      state.smartTriggerKeys = [];
+      if (recordingMode === 'trigger') {
+        setRecordingMode(null);
+      }
+      renderTriggerKeys();
+      renderTriggerSummary();
+    });
+  }
+
+  // Single key input action recording (1 key)
+  if (singleKeyRecordBtn) {
+    singleKeyRecordBtn.addEventListener('click', () => {
+      if (recordingMode === 'single') {
+        setRecordingMode(null);
+        renderSequence();
+        return;
+      }
+      setRecordingMode('single');
+    });
+  }
+
+  if (addKeyBtn) {
+    addKeyBtn.addEventListener('click', () => {
+      if (!pendingSingleKey) return;
+      if (state.smartActionsSequence.length >= MAX_ACTIONS) {
+        showFeedback('최대 4개의 동작까지만 추가할 수 있습니다.', true, 2400);
+        return;
+      }
+      stopSimulation();
+      const captured = pendingSingleKey;
+      state.smartActionsSequence.push({
+        type: 'key',
+        key: captured,
+        label: `${captured} 키`,
+      });
+      pendingSingleKey = null;
+      renderSingleKeyButton();
+      renderSequence();
+      showFeedback(
+        `[${captured}] 키 입력 액션이 추가되었습니다. (${state.smartActionsSequence.length}/${MAX_ACTIONS})`,
+        false,
+        2000
+      );
+    });
+  }
+
+  // Global keydown handler active only while recording
+  window.addEventListener('keydown', (e) => {
+    if (!recordingMode) return;
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (e.key === 'Escape') {
+      pendingTriggerKeys = [];
+      setRecordingMode(null);
+      renderTriggerKeys();
+      renderSingleKeyButton();
+      renderSequence();
+      return;
+    }
+
+    if (e.repeat) return;
+    const label = normalizeKeyLabel(e);
+    if (!label) return;
+
+    if (recordingMode === 'trigger') {
+      if (pendingTriggerKeys.includes(label)) return;
+      pendingTriggerKeys.push(label);
+      renderTriggerKeys(pendingTriggerKeys);
+      if (triggerKeyHint) {
+        triggerKeyHint.textContent = `키를 눌러 조합하세요 (${pendingTriggerKeys.length} / ${MAX_TRIGGER_KEYS}). 3개 입력 시 자동 저장 · ESC 취소`;
+      }
+      if (pendingTriggerKeys.length >= MAX_TRIGGER_KEYS) {
+        state.smartTriggerKeys = [...pendingTriggerKeys];
+        setRecordingMode(null);
+        renderTriggerKeys();
+        renderTriggerSummary();
+      }
+    } else if (recordingMode === 'single') {
+      pendingSingleKey = label;
+      setRecordingMode(null);
+      renderSingleKeyButton();
+      renderSequence();
+    }
+  });
+
+  // Add official mapping button
+  if (addMappingBtn && mappingSelect) {
+    addMappingBtn.addEventListener('click', () => {
+      const item = mappingLibrary.find((m) => m.id === mappingSelect.value);
+      addMappingAction(item);
+    });
+  }
+
+  // Quick add currently mapped B4 / B5 buttons
+  if (addB4Btn) {
+    addB4Btn.addEventListener('click', () => {
+      const b4Select = document.getElementById('b4-select');
+      const id = b4Select ? b4Select.value : state.b4Mapping;
+      const item = mappingLibrary.find((m) => m.id === id);
+      addMappingAction(item);
+    });
+  }
+
+  if (addB5Btn) {
+    addB5Btn.addEventListener('click', () => {
+      const b5Select = document.getElementById('b5-select');
+      const id = b5Select ? b5Select.value : state.b5Mapping;
+      const item = mappingLibrary.find((m) => m.id === id);
+      addMappingAction(item);
+    });
+  }
+
+  // Upper mapping library click-to-add toggle
+  if (pickToggleBtn) {
+    pickToggleBtn.addEventListener('click', () => {
+      if (!state.smartPickMode && state.smartActionsSequence.length >= MAX_ACTIONS) {
+        showFeedback('이미 4개 동작이 모두 채워져 있습니다.', true, 2400);
+        return;
+      }
+      state.smartPickMode = !state.smartPickMode;
+      updatePickModeUI();
+      if (state.smartPickMode && libraryContainer) {
+        libraryContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
     });
   }
+
+  // Clear entire action sequence
+  if (sequenceClearBtn) {
+    sequenceClearBtn.addEventListener('click', () => {
+      stopSimulation();
+      state.smartActionsSequence = [];
+      renderSequence();
+    });
+  }
+
+  // Sequential Smart Action Simulation Runner
+  if (runSmartBtn) {
+    runSmartBtn.addEventListener('click', () => {
+      if (isSimulating) return;
+
+      const triggerText = getTriggerSummaryText();
+      if (!triggerText) {
+        showFeedback('STEP 1에서 트리거 버튼 또는 트리거 키를 1개 이상 설정해 주세요.', true, 3000);
+        return;
+      }
+      if (state.smartActionsSequence.length === 0) {
+        showFeedback('STEP 2에서 실행할 동작을 1개 이상 추가해 주세요.', true, 3000);
+        return;
+      }
+
+      stopSimulation();
+      isSimulating = true;
+      runSmartBtn.disabled = true;
+      runSmartBtn.textContent = '시뮬레이션 실행 중...';
+
+      const items = sequenceList.querySelectorAll('.sa-seq-item');
+      const actions = [...state.smartActionsSequence];
+      const stepDelay = 520;
+
+      showFeedback(`[트리거 감지] ${triggerText}`, false, 0);
+
+      actions.forEach((action, idx) => {
+        const timerId = setTimeout(() => {
+          items.forEach((el, i) => {
+            el.classList.toggle('is-running', i === idx);
+            if (i < idx) el.classList.add('is-done');
+          });
+          const label = action.type === 'key' ? `[${action.key}] 키 입력` : action.label;
+          showFeedback(`실행 중 (${idx + 1}/${actions.length}): ${label}`, false, 0);
+        }, idx * stepDelay + 180);
+        simulationTimers.push(timerId);
+      });
+
+      const doneTimerId = setTimeout(() => {
+        items.forEach((el) => {
+          el.classList.remove('is-running');
+          el.classList.add('is-done');
+        });
+        const flowText = actions
+          .map((a) => (a.type === 'key' ? `[${a.key}]` : a.label))
+          .join(' → ');
+        showFeedback(`완료 ✓  (${triggerText})  ⇒  ${flowText}`, false, 4200);
+        isSimulating = false;
+        runSmartBtn.disabled = false;
+        runSmartBtn.textContent = '스마트 액션 시뮬레이션 테스트 실행 ⚡';
+      }, actions.length * stepDelay + 360);
+      simulationTimers.push(doneTimerId);
+    });
+  }
+
+  // Initial render
+  renderMouseButtons();
+  renderTriggerKeys();
+  renderTriggerSummary();
+  renderSingleKeyButton();
+  renderSequence();
 }
 
 /**

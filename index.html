@@ -468,7 +468,10 @@
             </div>
 
             <div class="mapping-box">
-              <h4 style="margin-bottom:12px;">사용 가능한 공식 기능 라이브러리 (14종)</h4>
+              <div class="sa-library-box-head">
+                <h4 style="margin-bottom:0;">사용 가능한 공식 기능 라이브러리 (14종)</h4>
+                <span id="sa-library-pick-banner" class="sa-pick-banner" hidden>Smart Actions 담기 모드 ON</span>
+              </div>
               <div id="mapping-library-grid" class="mapping-library-grid">
                 <!-- Dynamically generated via main.js -->
               </div>
@@ -478,46 +481,125 @@
 
         <!-- Smart Actions Guide & Automation Simulator -->
         <!-- TODO: Replace with GitHub repository link/path -->
-        <div class="smart-actions-card">
-          <div style="margin-bottom:20px;">
+        <div class="smart-actions-card" id="smart-actions-section">
+          <div class="sa-header">
             <span class="drawer-tag">Smart Actions</span>
-            <h3 style="font-size:22px;font-weight:800;margin-top:4px;">Smart Actions 설정 가이드 &amp; 자동화 흐름</h3>
-            <p style="font-size:13px;color:var(--color-text-muted);">반복되는 여러 번의 키보드/마우스 입력을 하나의 액션으로 묶어주는 지능형 매크로 시스템</p>
+            <h3 style="font-size:22px;font-weight:800;margin-top:4px;">Smart Actions 커스텀 자동화 빌더</h3>
+            <p style="font-size:13px;color:var(--color-text-muted);">원하는 트리거(키 조합 · 마우스 버튼)와 최대 4개의 순차 동작을 직접 조합해 나만의 매크로를 만들어보세요.</p>
           </div>
 
           <div class="smart-steps-grid">
+            <!-- STEP 1: Custom Trigger (Mouse Button + Keyboard Combo) -->
             <div class="step-card">
-              <div>
-                <span style="font-size:11px;font-weight:700;color:var(--color-text-subtle);">STEP 1</span>
-                <h4 style="font-size:16px;font-weight:700;margin:4px 0 8px;">IF (트리거) 조건 지정</h4>
-                <p style="font-size:12px;color:var(--color-text-muted);">버튼 클릭, 제스처, 특정 프로그램 포커스 등 트리거 시작 조건을 설정합니다.</p>
-                <div class="step-options-list">
-                  <div class="step-option-btn active">조건 A: 측면 상단 버튼 1회 클릭 시</div>
-                  <div class="step-option-btn">조건 B: 스크롤 휠 우측 틸트(기울임) 시</div>
-                  <div class="step-option-btn">조건 C: 측면 하단 버튼 더블 클릭 시</div>
+              <div class="sa-step-body">
+                <span class="sa-step-kicker">STEP 1</span>
+                <h4 style="font-size:16px;font-weight:700;margin:4px 0 6px;">IF (트리거) 조건 지정</h4>
+                <p style="font-size:12px;color:var(--color-text-muted);">트리거 버튼(마우스) 또는 트리거 키(최대 3개 조합)를 설정합니다. 둘 다 지정해 동시 조건으로도 구성할 수 있습니다.</p>
+
+                <!-- Trigger Mouse Button -->
+                <div class="sa-group">
+                  <div class="sa-group-head">
+                    <span class="sa-group-title">트리거 버튼 (마우스)</span>
+                    <button type="button" id="sa-mouse-clear-btn" class="sa-text-btn">선택 해제</button>
+                  </div>
+                  <div id="sa-mouse-btn-grid" class="sa-mouse-btn-grid" role="group" aria-label="마우스 트리거 버튼 선택">
+                    <button type="button" class="sa-mouse-btn" data-mouse-btn="left">좌클릭</button>
+                    <button type="button" class="sa-mouse-btn" data-mouse-btn="right">우클릭</button>
+                    <button type="button" class="sa-mouse-btn" data-mouse-btn="wheel">휠 클릭</button>
+                    <button type="button" class="sa-mouse-btn" data-mouse-btn="tilt_left">휠 좌측 틸트</button>
+                    <button type="button" class="sa-mouse-btn" data-mouse-btn="tilt_right">휠 우측 틸트</button>
+                    <button type="button" class="sa-mouse-btn active" data-mouse-btn="side_b4">좌측 상단 (B4)</button>
+                    <button type="button" class="sa-mouse-btn" data-mouse-btn="side_b5">좌측 하단 (B5)</button>
+                  </div>
+                </div>
+
+                <!-- Trigger Keyboard Combo (max 3 keys) -->
+                <div class="sa-group">
+                  <div class="sa-group-head">
+                    <span class="sa-group-title">트리거 키 <span id="sa-trigger-key-count" class="sa-count-meta">(0 / 3)</span></span>
+                    <button type="button" id="sa-trigger-key-clear-btn" class="sa-text-btn">초기화</button>
+                  </div>
+                  <div id="sa-trigger-key-display" class="sa-key-display" aria-live="polite">
+                    <span class="sa-key-placeholder">지정된 트리거 키 없음</span>
+                  </div>
+                  <div class="sa-inline-actions">
+                    <button type="button" id="sa-trigger-key-record-btn" class="sa-secondary-btn">
+                      트리거 키 설정
+                    </button>
+                  </div>
+                  <p id="sa-trigger-key-hint" class="sa-hint-text">버튼을 누른 뒤 키보드에서 최대 3개의 키를 순서대로 입력하세요. (ESC 취소)</p>
                 </div>
               </div>
-              <div style="font-size:11px;color:var(--color-text-subtle);border-top:1px solid var(--color-card-border);padding-top:12px;">
-                설정됨: <strong>측면 상단 버튼 1회 클릭</strong>
+
+              <div class="sa-summary-footer">
+                <span class="sa-summary-label">설정된 트리거</span>
+                <strong id="sa-trigger-summary" class="sa-summary-value">좌측 상단 (B4)</strong>
               </div>
             </div>
 
+            <!-- STEP 2: Custom Action Sequence (up to 4 actions + single key input) -->
             <div class="step-card">
-              <div>
-                <span style="font-size:11px;font-weight:700;color:var(--color-text-subtle);">STEP 2</span>
-                <h4 style="font-size:16px;font-weight:700;margin:4px 0 8px;">THEN (동작) 순차적 자동화 실행</h4>
-                <p style="font-size:12px;color:var(--color-text-muted);">애플리케이션 실행, 연속 단축키 입력, 텍스트 자동 붙여넣기, 시스템 명령을 실행합니다.</p>
-                <div class="step-options-list">
-                  <div class="step-option-btn active">동작 1: 화상회의 준비 (Zoom 실행 + 마이크 음소거 + 메모장 열기)</div>
-                  <div class="step-option-btn">동작 2: 개발 워크스페이스 (VS Code + 터미널 + 브라우저 동시 런칭)</div>
-                  <div class="step-option-btn">동작 3: 보안 빠른 잠금 (모든 창 최소화 + 시스템 즉시 잠금)</div>
+              <div class="sa-step-body">
+                <div class="sa-step-head-row">
+                  <div>
+                    <span class="sa-step-kicker">STEP 2</span>
+                    <h4 style="font-size:16px;font-weight:700;margin:4px 0 6px;">THEN (동작) 순차적 자동화 실행</h4>
+                  </div>
+                  <span id="sa-action-count" class="sa-step-counter">0 / 4</span>
+                </div>
+                <p style="font-size:12px;color:var(--color-text-muted);">공식 커스텀 맵핑 기능 또는 단일 키 입력을 순서대로 최대 4개까지 추가하세요.</p>
+
+                <!-- Sequence Slots -->
+                <div class="sa-group">
+                  <div class="sa-group-head">
+                    <span class="sa-group-title">실행 순서</span>
+                    <button type="button" id="sa-sequence-clear-btn" class="sa-text-btn">전체 비우기</button>
+                  </div>
+                  <div id="sa-sequence-list" class="sa-sequence-list" aria-live="polite">
+                    <!-- Dynamically rendered via main.js -->
+                  </div>
+                </div>
+
+                <!-- Add from Official Custom Mapping -->
+                <div class="sa-group">
+                  <div class="sa-group-head">
+                    <span class="sa-group-title">커스텀 맵핑 기능 추가</span>
+                    <button type="button" id="sa-library-pick-toggle" class="sa-pick-toggle-btn" aria-pressed="false">
+                      위 라이브러리 클릭으로 담기
+                    </button>
+                  </div>
+                  <div class="sa-add-row">
+                    <select id="sa-mapping-select" class="mapping-select sa-select" aria-label="추가할 공식 기능 선택">
+                      <!-- Dynamically populated from mappingLibrary in main.js -->
+                    </select>
+                    <button type="button" id="sa-add-mapping-btn" class="sa-add-btn">+ 추가</button>
+                  </div>
+                  <div class="sa-quick-mapped-row">
+                    <span class="sa-quick-label">현재 맵핑 빠른 추가:</span>
+                    <button type="button" id="sa-add-b4-btn" class="sa-mini-btn">B4 기능</button>
+                    <button type="button" id="sa-add-b5-btn" class="sa-mini-btn">B5 기능</button>
+                  </div>
+                </div>
+
+                <!-- Add Single Key Input Action -->
+                <div class="sa-group">
+                  <div class="sa-group-head">
+                    <span class="sa-group-title">키 1개 입력 액션 추가</span>
+                  </div>
+                  <div class="sa-add-row">
+                    <button type="button" id="sa-single-key-record-btn" class="sa-key-capture-btn">
+                      키 1개 입력하기
+                    </button>
+                    <button type="button" id="sa-add-key-btn" class="sa-add-btn" disabled>+ 키 추가</button>
+                  </div>
                 </div>
               </div>
-              <div>
-                <button id="run-smart-action-btn" class="btn-primary">
+
+              <div class="sa-run-area">
+                <button type="button" id="run-smart-action-btn" class="btn-primary">
                   스마트 액션 시뮬레이션 테스트 실행 ⚡
                 </button>
-                <div id="smart-action-feedback" style="display:none;margin-top:10px;padding:8px;background:#e6f9f4;color:#0b7a66;border-radius:6px;font-size:12px;text-align:center;font-weight:700;"></div>
+                <div id="smart-action-feedback" class="sa-feedback" role="status" aria-live="polite" hidden></div>
               </div>
             </div>
           </div>
